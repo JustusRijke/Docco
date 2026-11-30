@@ -23,6 +23,19 @@ def test_empty_page(tmp_path):
     assert "<svg" in _extract_svg(pdf, 1)
 
 
+def test_content_outside_mediabox(tmp_path):
+    pdf = tmp_path / "test.pdf"
+    with fitz.open() as doc:
+        page = doc.new_page(width=200, height=200)
+        page.draw_rect((50, -150, 100, 100))
+        page.insert_text((60, -100), "Off-page")
+        page.insert_text((20, -200), "Above")
+        doc.save(pdf)
+    with fitz.open(stream=_extract_svg(pdf, 1).encode(), filetype="svg") as svg:
+        assert svg[0].rect.height > 300  # From "Above" to the bottom of the rect
+        assert svg[0].rect.width > 80
+
+
 def test_skip_if_exists(tmp_path):
     pdf = _make_pdf(tmp_path)
     svg = tmp_path / "assets" / "fig.svg"
