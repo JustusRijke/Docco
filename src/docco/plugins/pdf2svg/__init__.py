@@ -26,7 +26,11 @@ def _extract_svg(pdf_path: Path, page_num_1indexed: int) -> str:
         crop_box = page.rect
 
         try:
-            text_blocks = page.get_text("dict")["blocks"]
+            # Include off-page text (clipped by default), like off-page drawings
+            flags = fitz.TEXTFLAGS_DICT & ~fitz.TEXT_MEDIABOX_CLIP
+            text_blocks = page.get_text("dict", flags=flags, clip=fitz.INFINITE_RECT())[
+                "blocks"
+            ]
             drawings = page.get_drawings()
             images = page.get_images()
 
@@ -43,7 +47,8 @@ def _extract_svg(pdf_path: Path, page_num_1indexed: int) -> str:
         except Exception as e:  # noqa: BLE001  # pragma: no cover
             log.warning("Could not calculate tight bounds, using full page: %s", e)
 
-        page.set_cropbox(crop_box)
+        # Not set_cropbox(): content may extend beyond the MediaBox
+        page.set_mediabox(crop_box * ~page.transformation_matrix)
         return page.get_svg_image(matrix=fitz.Identity)
     finally:
         doc.close()

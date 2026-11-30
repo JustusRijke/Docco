@@ -39,7 +39,7 @@ becomes:
 
 ## Auto-Crop
 
-The plugin calculates tight bounds from all text blocks, vector drawings, and images on the page. The SVG viewport is clipped to this bounding box, removing excess whitespace. Falls back to the full page rect if bounds cannot be determined.
+The plugin calculates tight bounds from all text blocks, vector drawings, and images on the page. The SVG viewport is clipped to this bounding box, removing excess whitespace. Content that extends beyond the page boundaries is included. Falls back to the full page rect if bounds cannot be determined.
 
 ## Configuration
 
